@@ -1,0 +1,173 @@
+
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1' />
+  <title>Admin Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --accent: #0f766e;
+      --border: #e2e8f0;
+      --button: #0f766e;
+      --button-hover: #115e59;
+    }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Tahoma, sans-serif;
+      background: radial-gradient(circle at top left, rgba(15,118,110,0.12), transparent 35%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      width: min(980px, 94vw);
+      margin: 24px auto;
+      padding-bottom: 40px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f766e, #1d4ed8);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px 24px 18px;
+      box-shadow: 0 18px 40px rgba(15, 118, 110, 0.16);
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+    .hero p {
+      margin: 0;
+      color: rgba(255,255,255,0.88);
+      max-width: 760px;
+    }
+    .card {
+      margin-top: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 14px 30px rgba(15, 118, 110, 0.08);
+    }
+    .form-grid {
+      display: grid;
+      gap: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      background: var(--button);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.2s ease;
+    }
+    button:hover {
+      background: var(--button-hover);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .link-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #0f766e;
+      border: 1px solid #0f766e;
+      font-weight: 700;
+      background: #ffffff;
+    }
+    .notice {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #ecfdf5;
+      border: 1px solid #d1fae5;
+      color: #0f766e;
+    }
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 0.95rem;
+    }
+    .error {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class='wrap'>
+    <section class='hero'>
+      <h1>Admin Dashboard</h1>
+      <p>Welcome to the admin area. From here you can manage users and access the dashboard tools.</p>
+    </section>
+
+    <div class='status' style='display:none;'>{{ db_status }}</div>
+    {% if error %}
+      <div class='error'>{{ error }}</div>
+    {% endif %}
+
+    <section class='card'>
+      {% if session.user %}
+      <div class='notice'>
+        Signed in as <strong>{{ session.user }}</strong> with role <strong>{{ session.role }}</strong>.
+      </div>
+      <form method='post' action='/admin/create_user' class='form-grid'>
+        <div><label>New username</label><input name='username' required /></div>
+        <div><label>Password</label><input name='password' type='password' required /></div>
+        <div><label>Role</label><select name='role'><option value='user' selected>User</option><option value='admin'>Admin</option></select></div>
+        <div class='actions'><button type='submit'>Create User</button></div>
+      </form>
+      <form method='post' action='/admin/logout' style='margin-top: 18px;'>
+        <button type='submit'>Logout</button>
+      </form>
+      {% else %}
+      <div class='form-grid'>
+        <a class='link-button' href='/admin/login'>Login</a>
+        <a class='link-button' href='/admin/signup'>Initial Admin Signup</a>
+      </div>
+      <div class='notice'>
+        Use the signup button only if no admin account exists yet. Otherwise login with your existing admin credentials.
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>

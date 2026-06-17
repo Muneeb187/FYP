@@ -1,0 +1,104 @@
+
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1' />
+  <title>Admin Login</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --text: #0f172a;
+      --accent: #0f766e;
+      --border: #cbd5e1;
+    }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Tahoma, sans-serif;
+      background: radial-gradient(circle at top left, rgba(15,118,110,0.12), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      width: min(520px, 94vw);
+      margin: 38px auto;
+      padding: 0 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 14px 32px rgba(15, 118, 110, 0.08);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+    p {
+      margin: 0 0 20px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #f8fafc;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px 16px;
+      background: var(--accent);
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .subtle {
+      margin-top: 14px;
+      color: #475569;
+      font-size: 0.95rem;
+    }
+    .subtle a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class='wrap'>
+    <section class='card'>
+      <h1>Admin Login</h1>
+      <p>Enter your admin username and password. After login you will return to the admin dashboard.</p>
+      <div class='status'>{{ db_status }}</div>
+      {% if error %}
+      <div class='error'>{{ error }}</div>
+      {% endif %}
+      <form method='post'>
+        <label>Username</label>
+        <input name='username' required />
+        <label>Password</label>
+        <input name='password' type='password' required />
+        <button type='submit'>Login</button>
+      </form>
+      <div class='subtle'>
+        Need an admin account? <a href='/admin/signup'>Sign up</a> if no admin exists yet.<br>
+        Regular user? <a href='/user/login'>User Login</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

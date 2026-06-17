@@ -1,0 +1,363 @@
+
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1' />
+  <title>Visualizer Web App</title>
+  <style>
+    :root {
+      --bg: #f3efe3;
+      --ink: #1f2430;
+      --accent: #0e7a6a;
+      --card: #ffffff;
+      --soft: #dbe7df;
+    }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Tahoma, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 15% 10%, #fff7df 0%, transparent 40%),
+                  radial-gradient(circle at 90% 15%, #d7ecff 0%, transparent 35%),
+                  var(--bg);
+      min-height: 100vh;
+    }
+    .wrap {
+      width: min(860px, 94vw);
+      margin: 24px auto;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      padding: 32px 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 50%);
+      animation: rotateBg 20s linear infinite;
+    }
+    @keyframes rotateBg { 100% { transform: rotate(360deg); } }
+    .hero h1 {
+      margin: 0 0 8px 0;
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      position: relative;
+      z-index: 1;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      position: relative;
+      z-index: 1;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      margin-top: 24px;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255,255,255,0.6);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+    }
+    /* Controls row (CSV selection + projection selection) */
+    .controls-row, .grid {
+      display: flex;
+      gap: 20px;
+      align-items: flex-end;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      background: linear-gradient(135deg, rgba(241, 245, 249, 0.6) 0%, rgba(226, 232, 240, 0.3) 100%);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5);
+    }
+    .control, .grid > div {
+      flex: 1;
+      min-width: 220px;
+    }
+    label {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: #334155;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input[type="file"], select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      background: #ffffff;
+      color: #0f172a;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.02);
+    }
+    input[type="file"]:hover, select:hover {
+      border-color: #38bdf8;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15);
+      transform: translateY(-1px);
+    }
+    input[type="file"]:focus, select:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25);
+    }
+    input[type="file"] {
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    input[type="file"]::file-selector-button {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 12px;
+      margin-right: 12px;
+      color: #334155;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    input[type="file"]::file-selector-button:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .auth-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #5b6b76;
+    }
+    .auth-bar a {
+      color: #0e7a6a;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    button, .btn-primary {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    button:hover, .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+    }
+    button:active, .btn-primary:active {
+      transform: translateY(0);
+    }
+    .btn-muted {
+      background: #3f4f67;
+      text-decoration: none;
+      color: #fff;
+      display: inline-block;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-weight: 700;
+    }
+    .error {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #ffe5e8;
+      color: #9f2032;
+      border: 1px solid #f3b7c0;
+    }
+    .subtle {
+      margin-top: 14px;
+      color: #5b6b76;
+      font-size: 0.88rem;
+    }
+    .run-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .run-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #e5edf2;
+      background: #f7fafc;
+    }
+    .run-meta {
+      font-size: 0.85rem;
+      color: #556070;
+    }
+    .auth-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #5b6b76;
+    }
+    .auth-bar a {
+      color: #0e7a6a;
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class='wrap'>
+    <div class='auth-bar'>
+      <span>Logged in as: <strong>{{ session.get('user', 'Guest') }}</strong></span>
+      <a href='/account'>My Account</a>
+      {% if session.get('role') == 'admin' %}
+      <a class='btn-muted' href='/admin'>Admin Dashboard</a>
+      <form method='post' action='/admin/logout' style='display:inline; margin:0; padding:0;'>
+        <button type='submit' style='padding: 0; background: none; border: none; color: #0e7a6a; text-decoration: none; font-weight: 700; cursor: pointer;'>Logout</button>
+      </form>
+      {% else %}
+      <form method='post' action='/user/logout' style='display:inline; margin:0; padding:0;'>
+        <button type='submit' style='padding: 0; background: none; border: none; color: #0e7a6a; text-decoration: none; font-weight: 700; cursor: pointer;'>Logout</button>
+      </form>
+      {% endif %}
+
+    </div>
+
+    <section class='hero'>
+      <h1>CSV Visualizer: t-SNE or UMAP</h1>
+      <p>Upload your CSV, select projection, and generate an interactive dashboard in one click.</p>
+    </section>
+
+    <section class='card'>
+      <form method='post' action='/generate' enctype='multipart/form-data'>
+        <div class='controls-row'>
+          <div class='control'>
+            <label>CSV File</label>
+            <input type='file' id='csvFileInput' name='csv_file' accept='.csv' required />
+            <div id='csvInfo' style='display: none; margin-top: 10px; font-size: 0.88rem; color: #0e7a6a; background: #eef8f6; padding: 10px; border-radius: 8px; border: 1px solid #c3e2dc;'></div>
+          </div>
+
+          <div class='control'>
+            <label>Projection</label>
+            <select name='projection'>
+              <option value='tsne' selected>t-SNE</option>
+              <option value='umap'>UMAP</option>
+            </select>
+          </div>
+        </div>
+        <div class="advanced-toggle" onclick="document.getElementById('adv-opts').style.display = document.getElementById('adv-opts').style.display === 'none' ? 'block' : 'none'" style="cursor: pointer; color: #0284c7; font-weight: 700; margin-top: 16px; font-size: 0.95rem; display: inline-block;">
+          + Advanced Options (Filter & Sort)
+        </div>
+        <div id='adv-opts' style="display: none; margin-top: 15px; padding: 20px; border-radius: 16px; background: rgba(241, 245, 249, 0.8); border: 1px solid #cbd5e1;">
+          <div class='controls-row' style="padding: 0; border: none; background: transparent; box-shadow: none;">
+            <div class='control'>
+              <label>Filter Column</label>
+              <input type='text' name='filter_column' placeholder='e.g. age' />
+            </div>
+            <div class='control'>
+              <label>Filter Value</label>
+              <input type='text' name='filter_value' placeholder='e.g. > 30 or "male"' />
+            </div>
+          </div>
+          <div class='controls-row' style="padding: 0; border: none; background: transparent; box-shadow: none; margin-top: 15px;">
+            <div class='control'>
+              <label>Sort Column</label>
+              <input type='text' name='sort_column' placeholder='e.g. score' />
+            </div>
+            <div class='control'>
+              <label>Sort Direction</label>
+              <select name='sort_direction'>
+                <option value='asc'>Ascending</option>
+                <option value='desc'>Descending</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class='actions'>
+          <button type='submit'>Generate Dashboard</button>
+          <button type='submit' formaction='/insights' class='btn-primary' style='background: linear-gradient(135deg, #10b981, #059669); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;'>Insights & Recommendations</button>
+          <a class='btn-primary' href='/compare' style='background: linear-gradient(135deg, #8b5cf6, #6d28d9); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;'>Compare CSVs</a>
+          {% if dashboard_file %}
+          <a class='btn-muted' href='{{ url_for("open_dashboard", filename=dashboard_file) }}' target='_blank'>Open Last Dashboard</a>
+          {% endif %}
+          {% if session.get('role') == 'admin' %}
+          <a class='btn-muted' href='/admin'>Admin Dashboard</a>
+          {% endif %}
+        </div>
+      </form>
+      {% if error %}
+      <div class='error'>{{ error }}</div>
+      {% endif %}
+    </section>
+
+  </div>
+  <script>
+    document.getElementById('csvFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const infoDiv = document.getElementById('csvInfo');
+      infoDiv.style.display = 'block';
+      infoDiv.innerHTML = 'Analyzing file...';
+      
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const text = evt.target.result;
+        const lines = text.split(/\r\n|\n/).filter(line => line.trim().length > 0);
+        const numRows = Math.max(0, lines.length - 1);
+        let features = 0;
+        let labelName = 'None detected';
+        
+        if (lines.length > 0) {
+          const headers = lines[0].split(',').map(h => h.trim().replace(/^["']|["']$/g, ''));
+          features = headers.length;
+          const common = ["label", "target", "class", "category", "species", "y"];
+          for (const h of headers) {
+            if (common.includes(h.toLowerCase())) {
+              labelName = h;
+              features -= 1; // Exclude label from features count
+              break;
+            }
+          }
+        }
+        infoDiv.innerHTML = `<strong>Rows:</strong> ${numRows} <br> <strong>Features:</strong> ${features} <br> <strong>Class/Label:</strong> ${labelName}`;
+      };
+      
+      // Read the CSV to get rows and columns
+      reader.readAsText(file);
+    });
+  </script>
+</body>
+</html>

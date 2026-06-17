@@ -1,0 +1,276 @@
+
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1' />
+  <title>Dataset Comparison</title>
+  <style>
+    :root {
+      --bg: #f3efe3;
+      --ink: #1f2430;
+      --accent: #0e7a6a;
+      --card: #ffffff;
+      --soft: #dbe7df;
+    }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Tahoma, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 15% 10%, #fff7df 0%, transparent 40%),
+                  radial-gradient(circle at 90% 15%, #d7ecff 0%, transparent 35%),
+                  var(--bg);
+      min-height: 100vh;
+    }
+    .wrap {
+      width: min(1100px, 94vw);
+      margin: 24px auto;
+    }
+    .hero {
+      background: linear-gradient(130deg, #0e7a6a, #1f7aa9);
+      color: #fff;
+      padding: 18px 20px;
+      border-radius: 16px;
+      box-shadow: 0 12px 24px rgba(17, 58, 77, 0.18);
+    }
+    .card {
+      background: var(--card);
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 22px rgba(30, 44, 68, 0.12);
+      border: 1px solid #e5edf2;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 5px;
+      color: #465065;
+      font-weight: 600;
+    }
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cdd8e0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      background: #fcfeff;
+    }
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button {
+      border: 0;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-muted {
+      background: #3f4f67;
+      text-decoration: none;
+      color: #fff;
+      display: inline-block;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-weight: 700;
+    }
+    .error {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #ffe5e8;
+      color: #9f2032;
+      border: 1px solid #f3b7c0;
+    }
+    .section-title {
+      margin: 0 0 8px 0;
+      font-size: 1.1rem;
+      color: #394254;
+    }
+    .meta {
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      color: #556070;
+    }
+    .compare-section {
+      margin-top: 18px;
+    }
+    .compare-section h3 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      color: #394254;
+    }
+    .compare-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .panel {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #e5edf2;
+      box-shadow: 0 6px 16px rgba(30, 44, 68, 0.08);
+    }
+    .panel-header {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+    .plot {
+      width: 100%;
+      min-height: 360px;
+    }
+    .note {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eef4ff;
+      color: #2f4b73;
+      border: 1px solid #cfe0ff;
+    }
+  </style>
+</head>
+<body>
+  <div class='wrap'>
+    <section class='hero'>
+      <h1>Dataset Comparison</h1>
+      <p>Upload two CSV files to compare matching columns side by side.</p>
+    </section>
+
+    <section class='card'>
+      <form method='post' action='/compare' enctype='multipart/form-data'>
+        <div class='grid'>
+          <div>
+            <label>CSV File A</label>
+            <input type='file' name='file1' accept='.csv' required />
+          </div>
+          <div>
+            <label>CSV File B</label>
+            <input type='file' name='file2' accept='.csv' required />
+          </div>
+        </div>
+        <div class='actions'>
+          <button type='submit'>Run comparison</button>
+          <a class='btn-muted' href='/'>Back to dashboard</a>
+        </div>
+      </form>
+      {% if error %}
+      <div class='error'>{{ error }}</div>
+      {% endif %}
+    </section>
+
+    {% if results_json %}
+    <section class='card'>
+      <h2 class='section-title'>Comparison results</h2>
+      <div class='meta'>Dataset A: {{ file1_name }} | Dataset B: {{ file2_name }}</div>
+      <div id='compare-results'></div>
+    </section>
+    {% endif %}
+  </div>
+
+  {% if results_json %}
+  <script src='https://cdn.plot.ly/plotly-2.35.2.min.js'></script>
+  <script>
+    const results = {{ results_json | safe }};
+    const labelLeft = {{ label_left_json | safe }};
+    const labelRight = {{ label_right_json | safe }};
+    const root = document.getElementById('compare-results');
+    let plotIndex = 0;
+
+    function slugify(text) {
+      return (text || '').toString().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'section';
+    }
+
+    function ensureSection(title) {
+      const slug = slugify(title);
+      let section = document.getElementById('section-' + slug);
+      if (!section) {
+        section = document.createElement('div');
+        section.className = 'compare-section';
+        section.id = 'section-' + slug;
+        const heading = document.createElement('h3');
+        heading.textContent = title;
+        section.appendChild(heading);
+        root.appendChild(section);
+      }
+      return section;
+    }
+
+    function renderPlot(containerId, figJson) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (!figJson) {
+        container.textContent = 'No chart available.';
+        return;
+      }
+      let fig;
+      try {
+        fig = JSON.parse(figJson);
+      } catch (e) {
+        container.textContent = 'Unable to parse chart data.';
+        return;
+      }
+      Plotly.newPlot(container, fig.data || [], fig.layout || {}, { responsive: true });
+    }
+
+    function addPair(sectionTitle, caption, figLeft, figRight) {
+      const section = ensureSection(sectionTitle);
+      const row = document.createElement('div');
+      row.className = 'compare-row';
+      const leftId = `plot-${plotIndex++}`;
+      const rightId = `plot-${plotIndex++}`;
+      row.innerHTML = `
+        <div class="panel">
+          <div class="panel-header">${caption} - ${labelLeft}</div>
+          <div class="plot" id="${leftId}"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">${caption} - ${labelRight}</div>
+          <div class="plot" id="${rightId}"></div>
+        </div>
+      `;
+      section.appendChild(row);
+      renderPlot(leftId, figLeft);
+      renderPlot(rightId, figRight);
+    }
+
+    if (results && results.pca_2d) {
+      addPair('PCA 2D', 'PCA 2D', results.pca_2d.graph1, results.pca_2d.graph2);
+    }
+
+    if (results && Array.isArray(results.outliers)) {
+      results.outliers.forEach((entry) => {
+        const caption = entry.col || 'Outlier';
+        addPair('Outliers', caption, entry.graph1, entry.graph2);
+      });
+    }
+
+    if (results && Array.isArray(results.waterfall)) {
+      results.waterfall.forEach((entry) => {
+        const caption = entry.col || 'Category';
+        addPair('Waterfall', caption, entry.graph1, entry.graph2);
+      });
+    }
+
+    if (!root.hasChildNodes()) {
+      root.innerHTML = '<div class="note">No comparison charts were generated. Try datasets with overlapping columns.</div>';
+    }
+  </script>
+  {% endif %}
+</body>
+</html>
